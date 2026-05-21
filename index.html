@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo de JavaScript y el DOM</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #1a202c;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #4a5568;
+            font-size: 13px;
+        }
+
+        .quiz-controls {
+            background: #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats {
+            display: block;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-restart {
+            background-color: #4a5568;
+        }
+
+        .btn-restart:hover {
+            background-color: #2d3748;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--secondary-color);
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 8px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background: #edf2f7;
+            border-color: #cbd5e1;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 8px;
+            transform: scale(1.1);
+            vertical-align: middle;
+        }
+
+        .option-item.correct .option-label {
+            background-color: #d1fae5;
+            border-color: var(--success-color);
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .option-item.incorrect .option-label {
+            background-color: #fee2e2;
+            border-color: var(--error-color);
+            color: #991b1b;
+        }
+
+        .feedback-text {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            display: none;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .feedback-text.correct {
+            display: block;
+            color: #065f46;
+            background: #f0fdf4;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .feedback-text.incorrect {
+            display: block;
+            color: #991b1b;
+            background: #fef2f2;
+            border-left: 4px solid var(--error-color);
+        }
+
+        #result-container {
+            text-align: center;
+            padding: 20px 15px;
+            background: #f0f9ff;
+            border: 2px dashed var(--secondary-color);
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            display: none;
+        }
+
+        .score-big {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin: 10px 0;
+        }
+
+        @media (min-width: 480px) {
+            body {
+                padding: 20px;
+            }
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .quiz-controls {
+                display: block;
+                text-align: left;
+            }
+            .stats {
+                display: inline-block;
+                margin-bottom: 0;
+                margin-right: 15px;
+                vertical-align: middle;
+            }
+            .btn-restart {
+                display: inline-block;
+                width: auto;
+                padding: 8px 16px;
+            }
+            .quiz-controls::after {
+                content: "";
+                display: table;
+                clear: both;
+            }
+            .btn-submit-container .btn {
+                width: auto;
+                padding: 10px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Test Evaluativo: JavaScript y Gestión del DOM</h1>
+        <p class="subtitle">Preguntas aleatorias basadas en el temario proporcionado</p>
+    </header>
+
+    <div class="quiz-controls">
+        <span class="stats" id="progress-text">Preguntas cargadas: 0</span>
+        <button class="btn btn-restart" onclick="initQuiz()">Nuevo test aleatorio</button>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <div class="btn-submit-container" style="text-align: center; margin-top: 20px;">
+            <button type="button" id="submit-btn" class="btn" onclick="gradeQuiz()">Corregir y Enviar Respuestas</button>
+        </div>
+    </form>
+
+    <div id="result-container">
+        <h2>Resultado de la Evaluación</h2>
+        <div class="score-big" id="score-display">0 / 0</div>
+        <p id="feedback-message" style="font-weight: bold; font-size: 15px;"></p>
+        <p style="margin-top: 10px; color: #4a5568; font-size: 13px;">Revisa arriba las respuestas correctas e incorrectas con su respectiva explicación técnica.</p>
+    </div>
+</div>
+
+<script>
+const bancoPreguntas = [
+    {
+        id: 1,
+        pregunta: "¿Qué es principalmente JavaScript?",
+        opciones: [
+            "Una variante simplificada de Java para navegadores.",
+            "Un lenguaje de programación utilizado para añadir comportamiento dinámico a las páginas web.",
+            "Un lenguaje de marcado basado en el estándar ECMAScript.",
+            "Un entorno de ejecución exclusivo para servidores web."
+        ],
+        correcta: 1,
+        explicacion: "JavaScript es un lenguaje de scripting interpretado que se ejecuta en el navegador para dar dinamismo, basado en el estándar ECMAScript."
+    },
+    {
+        id: 2,
+        pregunta: "No es una विशेषता principal de JavaScript:",
+        opciones: [
+            "Tipado estático y compilación estricta previa a ejecución.",
+            "Multiparadigma.",
+            "Tipado dinámico.",
+            "Permite programación orientada a objetos basada en prototipos."
+        ],
+        correcta: 0,
+        explicacion: "JavaScript posee tipado dinámico e interpretado (o JIT), no tipado estático."
+    },
+    {
+        id: 3,
+        pregunta: "¿Cuál es la forma más recomendada para incluir JavaScript en HTML para mantener el código separado?",
+        opciones: [
+            "Usar código embebido directamente mediante la etiqueta &lt;script&gt;.",
+            "Utilizar un archivo externo referenciado mediante &lt;script src=\"app.js\"&gt;&lt;/script&gt;.",
+            "Llamar a las funciones mediante atributos inline en CSS.",
+            "Inyectarlo mediante expresiones regulares."
+        ],
+        correcta: 1,
+        explicacion: "La inclusión externa mediante el atributo 'src' mantiene separado el JavaScript del documento HTML."
+    },
+    {
+        id: 4,
+        pregunta: "Si evaluamos el valor `null` en JavaScript, ¿a qué categoría de tipo de datos básico pertenece según el temario?",
+        opciones: [
+            "String",
+            "Boolean",
+            "Null",
+            "Object"
+        ],
+        correcta: 2,
+        explicacion: "El temario clasifica explícitamente 'Null' como un tipo básico que representa un valor vacío."
+    },
+    {
+        id: 5,
+        pregunta: "¿Cuál es el resultado de la operación aritmética `10 % 3` en JavaScript?",
+        opciones: [
+            "3",
+            "1",
+            "0",
+            "3.33"
+        ],
+        correcta: 1,
+        explicacion: "El operador `%` calcula el resto o residuo de la división entera. 10 dividido entre 3 deja un residuo de 1."
+    },
+    {
+        id: 6,
+        pregunta: "Si `let puntos = 10;`, ¿cuánto vale la variable tras ejecutar `puntos += 5;`?",
+        opciones: [
+            "5",
+            "10",
+            "15",
+            "Error de sintaxis"
+        ],
+        correcta: 2,
+        explicacion: "El operador de asignación `+=` suma el valor de la derecha a la variable existente (10 + 5 = 15)."
+    },
+    {
+        id: 7,
+        pregunta: "¿Cuál es la diferencia fundamental entre los operadores de comparación `==` y `===`?",
+        opciones: [
+            "`==` compara valor y tipo; `===` solo compara valor.",
+            "`==` es para asignación y `===` es para igualdad.",
+            "`==` compara solo el valor (con conversión implícita), mientras que `===` compara de forma estricta tanto el valor como el tipo de datos.",
+            "No existe ninguna diferencia, son alias idénticos."
+        ],
+        correcta: 2,
+        explicacion: "Por ejemplo, 5 == '5' es true (convierte el texto a número), pero 5 === '5' es false porque uno es un número y el otro una cadena de texto."
+    },
+    {
+        id: 8,
+        pregunta: "Para verificar si una persona es mayor de edad Y (al mismo tiempo) posee licencia de conducir, ¿qué operador lógico debes utilizar?",
+        opciones: [
+            "||",
+            "!",
+            "&&",
+            "=="
+        ],
+        correcta: 2,
+        explicacion: "El operador `&&` representa la conjunción lógica (AND), requiriendo que ambas condiciones se cumplan simultáneamente."
+    },
+    {
+        id: 9,
+        pregunta: "¿Qué devuelven respectivamente las funciones útiles `parseInt(\"25\")` y `isNaN(\"Hola\")`?",
+        opciones: [
+            "25 y false",
+            "\"25\" y true",
+            "25.0 y false",
+            "25 y true"
+        ],
+        correcta: 3,
+        explicacion: "`parseInt('25')` convierte la cadena a entero (25) e `isNaN('Hola')` evalúa si no es un número, lo cual es verdadero (true)."
+    },
+    {
+        id: 10,
+        pregunta: "¿Qué métodos de Arrays se emplean para añadir y eliminar elementos respectivamente AL PRINCIPIO de la lista?",
+        opciones: [
+            "push() y pop()",
+            "unshift() y shift()",
+            "unshift() y pop()",
+            "concat() y slice()"
+        ],
+        correcta: 1,
+        explicacion: "`unshift()` añade elementos al inicio del array y `shift()` remueve el primer elemento."
+    },
+    {
+        id: 11,
+        pregunta: "Dado el String `let texto = \"JavaScript\";`, ¿cómo obtendrías su cantidad total de caracteres?",
+        opciones: [
+            "texto.length()",
+            "texto.charAt(max)",
+            "texto.length",
+            "texto.size"
+        ],
+        correcta: 2,
+        explicacion: "La longitud de una cadena se obtiene a través de la propiedad `.length` (sin usar paréntesis)."
+    },
+    {
+        id: 12,
+        pregunta: "¿Cómo generarías un número entero aleatorio comprendido entre 0 y 9 utilizando el objeto Math?",
+        opciones: [
+            "Math.random() * 10;",
+            "Math.ceil(Math.random() * 10);",
+            "Math.floor(Math.random() * 10);",
+            "Math.round(Math.random() * 9);"
+        ],
+        correcta: 2,
+        explicacion: "`Math.random() * 10` genera un decimal de 0 a 9.99. Al aplicar `Math.floor()` se trunca hacia abajo dando enteros del 0 al 9."
+    },
+    {
+        id: 13,
+        pregunta: "¿Qué objeto nativo y método utilizarías para obtener el año actual de cuatro dígitos?",
+        opciones: [
+            "new Date().getFullYear()",
+            "new Date().getMonth()",
+            "Math.getFullYear(new Date())",
+            "new Date().getDate()"
+        ],
+        correcta: 0,
+        explicacion: "El objeto `Date` proporciona el método `getFullYear()` para recuperar el año completo."
+    },
+    {
+        id: 14,
+        pregunta: "¿Qué patrón de Expresión Regular (RegExp) comprueba si una cadena comienza específicamente con una letra mayúscula?",
+        opciones: [
+            "/$[A-Z]/",
+            "/^[A-Z]/",
+            "/.[a-z]/",
+            "/^[a-z]+/"
+        ],
+        correcta: 1,
+        explicacion: "El carácter del acento circunflejo `^` define el inicio de la línea de texto, y `[A-Z]` mapea las letras mayúsculas."
+    },
+    {
+        id: 15,
+        pregunta: "¿Qué es el DOM (Document Object Model)?",
+        opciones: [
+            "Un modelo de datos exclusivo de jQuery para acelerar las animaciones.",
+            "La representación de un documento HTML en forma de árbol de objetos modificable por JavaScript.",
+            "Un tipo de dato primitivo que almacena funciones asíncronas.",
+            "Una hoja de estilos dinámica embebida en el cuerpo del documento."
+        ],
+        correcta: 1,
+        explicacion: "El DOM estructura el HTML en nodos de objetos permitiendo que los lenguajes de programación modifiquen la estructura de la web."
+    },
+    {
+        id: 16,
+        pregunta: "¿Cuáles son actualmente los métodos basados en Selectores CSS más utilizados y versátiles para seleccionar elementos del DOM?",
+        opciones: [
+            "document.getElementById() y document.getElementsByName()",
+            "document.querySelector() y document.querySelectorAll()",
+            "document.getElementsByClassName() y document.getElementsByTagName()",
+            "Solo los selectores de la librería nativa de jQuery"
+        ],
+        correcta: 1,
+        explicacion: "`querySelector()` y `querySelectorAll()` permiten buscar mediante selectores CSS estándar y son el estándar moderno preferido."
+    },
+    {
+        id: 17,
+        pregunta: "Para crear un nuevo elemento de lista (`<li>`) e insertarle un texto dentro de forma dinámica en el DOM, ¿cuál es la secuencia correcta de métodos según el temario?",
+        opciones: [
+            "document.createElement(\"li\") -> document.createTextNode(\"...\") -> appendChild()",
+            "document.getElementById(\"li\") -> innerHTML = \"...\"",
+            "document.querySelector(\"li\").remove() -> appendChild()",
+            "document.createElement(\"text\") -> appendChild(\"li\")"
+        ],
+        correcta: 0,
+        explicacion: "Se inicializa la etiqueta mediante `createElement`, luego el nodo con `createTextNode` y finalmente se asocian al árbol con `appendChild`."
+    },
+    {
+        id: 18,
+        pregunta: "Si deseas modificar el contenido completo de un elemento inyectando texto con marcado en negrita (ej. `<p>Contenido <b>nuevo</b></p>`), ¿qué propiedad del DOM debes usar?",
+        opciones: [
+            "element.style.fontWeight = \"bold\"",
+            "element.text()",
+            "element.innerHTML",
+            "element.removeAttribute(\"style\")"
+        ],
+        correcta: 2,
+        explicacion: "La propiedad `innerHTML` procesa, renderiza e inyecta sintaxis y marcas HTML dentro del elemento contenedor."
+    },
+    {
+        id: 19,
+        pregunta: "¿Cómo se elimina completamente un elemento HTML del DOM y cómo se le quita un atributo específico, respectivamente?",
+        opciones: [
+            "remove() y removeAttribute()",
+            "delete() y clearAttribute()",
+            "innerHTML = \"\" y style.color = \"none\"",
+            "jQuery.remove() y jQuery.css()"
+        ],
+        correcta: 0,
+        explicacion: "El método `.remove()` destruye el nodo por completo de la página, y `.removeAttribute()` revoca el atributo especificado."
+    },
+    {
+        id: 20,
+        pregunta: "¿Cómo se transforman respectivamente las propiedades CSS `background-color` y `font-weight` al ser manipuladas a través de JavaScript con `elemento.style`?",
+        opciones: [
+            "Se mantienen idénticas: `background-color` y `font-weight`.",
+            "Cambian a convención CamelCase: `backgroundColor` y `fontWeight`.",
+            "Se resumen usando funciones abreviadas: `bg()` y `font()`.",
+            "Se escriben en mayúsculas: `BACKGROUNDCOLOR` y `FONTWEIGHT`."
+        ],
+        correcta: 1,
+        explicacion: "En JavaScript, los nombres que contienen guiones en CSS se sustituyen por la nomenclatura camelCase sin guion (ej. `backgroundColor`)."
+    },
+    {
+        id: 21,
+        pregunta: "¿Cuál de los siguientes grupos pertenece exclusivamente a eventos del Teclado?",
+        opciones: [
+            "onclick, ondblclick, onmousemove",
+            "onchange, onselect, onsubmit",
+            "onkeydown, onkeyup, onkeypress",
+            "onload, onunload, onresize"
+        ],
+        correcta: 2,
+        explicacion: "`onkeydown`, `onkeyup` y `onkeypress` corresponden de manera unívoca a interacciones físicas con el teclado."
+    },
+    {
+        id: 22,
+        pregunta: "En la biblioteca jQuery, ¿qué métodos equivalen a modificar el HTML/Texto y qué métodos añaden clases CSS respectivamente?",
+        opciones: [
+            ".html() / .text() para contenido; .addClass() / .removeClass() para clases.",
+            ".attr() para contenido; .css() para clases.",
+            ".append() para contenido; .toggleClass() para borrar contenido.",
+            ".before() / .after() para contenido; .css() para borrar clases."
+        ],
+        correcta: 0,
+        explicacion: "En jQuery `.html()` / `.text()` modifican la información, y `.addClass()` gestiona la inserción de selectores de clase."
+    }
+];
+
+let preguntasActuales = [];
+
+function barajar(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function initQuiz() {
+    document.getElementById("result-container").style.display = "none";
+    document.getElementById("submit-btn").disabled = false;
+    
+    let copiaBanco = [...bancoPreguntas];
+    barajar(copiaBanco);
+    
+    preguntasActuales = copiaBanco.slice(0, 10);
+    document.getElementById("progress-text").innerText = `Preguntas del test: ${preguntasActuales.length}`;
+    
+    renderQuestions();
+}
+
+function renderQuestions() {
+    const container = document.getElementById("questions-container");
+    container.innerHTML = "";
+    
+    preguntasActuales.forEach((q, index) => {
+        let indicesOpciones = [0, 1, 2, 3];
+        barajar(indicesOpciones);
+        
+        let opcionesHTML = "";
+        indicesOpciones.forEach((idx) => {
+            opcionesHTML += `
+                <li class="option-item" data-original-index="${idx}">
+                    <label class="option-label">
+                        <input type="radio" name="question-${index}" value="${idx}" required>
+                        ${q.opciones[idx]}
+                    </label>
+                </li>
+            `;
+        });
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+        card.innerHTML = `
+            <div class="question-number">Pregunta ${index + 1}</div>
+            <div class="question-text">${q.pregunta}</div>
+            <ul class="options-list">
+                ${opcionesHTML}
+            </ul>
+            <div class="feedback-text" id="feedback-${index}"></div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function gradeQuiz() {
+    const form = document.getElementById("quiz-form");
+    if (!form.checkValidity()) {
+        alert("Por favor, responde a todas las preguntas antes de corregir.");
+        return;
+    }
+    
+    let aciertos = 0;
+    
+    preguntasActuales.forEach((q, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const feedbackDiv = document.getElementById(`feedback-${index}`);
+        const seleccionada = form.querySelector(`input[name="question-${index}"]:checked`);
+        const respuestaUsuarioIdx = parseInt(seleccionada.value);
+        
+        const items = card.querySelectorAll(".option-item");
+        
+        items.forEach(item => {
+            const currentIdx = parseInt(item.getAttribute("data-original-index"));
+            if (currentIdx === q.correcta) {
+                item.classList.add("correct");
+            }
+            if (currentIdx === respuestaUsuarioIdx && respuestaUsuarioIdx !== q.correcta) {
+                item.classList.add("incorrect");
+            }
+        });
+        
+        if (respuestaUsuarioIdx === q.correcta) {
+            aciertos++;
+            feedbackDiv.innerHTML = `¡Correcto! ${q.explicacion}`;
+            feedbackDiv.className = "feedback-text correct";
+        } else {
+            feedbackDiv.innerHTML = `Incorrecto. La respuesta correcta era: "${q.opciones[q.correcta]}".<br><small><strong>Explicación:</strong> ${q.explicacion}</small>`;
+            feedbackDiv.className = "feedback-text incorrect";
+        }
+    });
+    
+    document.getElementById("submit-btn").disabled = true;
+    
+    const total = preguntasActuales.length;
+    const scoreDisplay = document.getElementById("score-display");
+    const feedbackMessage = document.getElementById("feedback-message");
+    
+    scoreDisplay.innerText = `${aciertos} / ${total}`;
+    
+    const porcentaje = (aciertos / total) * 100;
+    if (porcentaje >= 80) {
+        feedbackMessage.innerText = "¡Excelente! Tienes un dominio sobresaliente de esta unidad.";
+        feedbackMessage.style.color = "var(--success-color)";
+    } else if (porcentaje >= 50) {
+        feedbackMessage.innerText = "Aprobado. Buen intento, pero te recomendamos repasar los conceptos del DOM y eventos.";
+        feedbackMessage.style.color = "var(--secondary-color)";
+    } else {
+        feedbackMessage.innerText = "Necesitas repasar. Vuelve a leer el temario sobre manipulación de documentos web y reinténtalo.";
+        feedbackMessage.style.color = "var(--error-color)";
+    }
+    
+    document.getElementById("result-container").style.display = "block";
+    document.getElementById("result-container").scrollIntoView({ behavior: 'smooth' });
+}
+
+window.onload = initQuiz;
+</script>
+
+</body>
+</html>
